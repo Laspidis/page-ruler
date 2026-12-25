@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page ruler demo</title>
+<meta name="description" content="A scrollbar shaped like a ruler. One JavaScript file, no libraries.">
+<style>
+:root {
+  --paper: #ffffff;
+  --ink: #14204a;
+  --soft: #55608a;
+  --line: #b9c3e6;
+  --wash: #f1f4fd;
+  --accent: #1a2fb8;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #0d1117;
+  --ink: #e6edf3;
+  --soft: #9aa7b8;
+  --line: #34435f;
+  --wash: #151c28;
+  --accent: #79c0ff;
+  --on-accent: #0d1117;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 60px; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+a { color: var(--accent); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* header */
+.bar {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  height: 60px; padding: 0 clamp(1rem, 4vw, 2.5rem);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.bar nav { display: flex; gap: clamp(.9rem, 2.4vw, 1.75rem); overflow-x: auto; scrollbar-width: none; }
+.bar nav a { padding: .5rem 0; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.bar nav a:hover { color: var(--accent); }
+
+button {
+  padding: .5rem .9rem;
+  border: 1px solid var(--accent); border-radius: 4px;
+  background: transparent; color: var(--accent);
+  font: inherit; line-height: 1.3; white-space: nowrap; cursor: pointer;
+}
+button:hover { background: var(--accent); color: var(--on-accent); }
+
+/* each section is measured like a part in a technical drawing: the line on its left shows its real height */
+.part { display: grid; grid-template-columns: 9rem minmax(0, 40rem); padding-left: clamp(1rem, 4vw, 2.5rem); }
+.part > .text { padding: 5.5rem 1rem 7rem 0; }
+#start > .text { min-height: calc(100vh - 60px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.size { position: relative; width: 4.5rem; margin: 7px 0; }
+.size::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--line); }
+.size::after { content: ""; position: absolute; left: calc(50% - .5rem); width: 1rem; top: 0; bottom: 0; border: solid var(--line); border-width: 1px 0; }
+.size span {
+  position: sticky; top: 50vh; z-index: 0;
+  display: block; margin: 3rem 0; padding: .4rem 0;
+  background: var(--paper); color: var(--soft);
+  font-size: .8125rem; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums;
+}
+
+h1 { max-width: 11ch; font-size: clamp(2.75rem, 7.5vw, 5.75rem); font-weight: 300; line-height: 1.02; letter-spacing: -.03em; }
+h2 { margin-bottom: 1.25rem; font-size: clamp(1.75rem, 3.4vw, 2.5rem); font-weight: 300; line-height: 1.15; letter-spacing: -.015em; }
+p + p, ul + p, pre + p, table + p { margin-top: 1rem; }
+.lead { max-width: 34ch; margin-top: 1.75rem; font-size: clamp(1.125rem, 1.8vw, 1.375rem); line-height: 1.5; }
+.hint { margin-top: 2.25rem; padding-top: 1.25rem; border-top: 2px solid var(--accent); }
+.hint button { margin-top: 1rem; }
+[hidden] { display: none !important; }
+
+ul { padding: 0; list-style: none; }
+li { padding: 1rem 0; border-top: 1px solid var(--line); }
+li:last-child { border-bottom: 1px solid var(--line); }
+li strong { display: block; font-weight: 600; }
+
+code, kbd { font-family: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; font-size: .9em; }
+kbd { padding: .1em .4em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; }
+pre { margin: 1.25rem 0; padding: 1.1rem 1.25rem; background: var(--wash); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+pre code { font-size: .9375rem; }
+
+table { width: 100%; border-collapse: collapse; line-height: 1.45; }
+th, td { padding: .8rem 1rem .8rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { border-top: 0; color: var(--soft); font-weight: 400; }
+tbody th { font-weight: 400; white-space: nowrap; }
+tr > :last-child { padding-right: 0; }
+
+@media (max-width: 760px) {
+  .part { grid-template-columns: minmax(0, 1fr); padding-right: clamp(1rem, 4vw, 2.5rem); }
+  .part > .text { padding: 3.5rem 0 4.5rem; }
+  .size { display: none; }
+  th, td { padding-right: .7rem; }
+  td, tbody th { font-size: .9375rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <nav aria-label="Sections">
+    <a href="#start">Start</a>
+    <a href="#try">Try it</a>
+    <a href="#add">Add it</a>
+    <a href="#settings">Settings</a>
+    <a href="#keyboard">Keyboard</a>
+    <a href="#limits">Limits</a>
+  </nav>
+  <button type="button" id="theme">Dark theme</button>
+</header>
+
+<main>
+  <section class="part" id="start">
+    <div class="text">
+      <h1>A scrollbar you can read</h1>
+      <p class="lead">Page ruler turns the browser's scrollbar into a scale from 0 to 100%, with your sections marked on it.</p>
+      <div class="hint">
+        <p id="with-ruler">Move the pointer to the right edge of this page.</p>
+        <div id="without-ruler" hidden>
+          <p>The ruler is made for a mouse and a wide window, so on small screens it starts switched off.</p>
+          <button type="button" id="show">Show the ruler here</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="try">
+    <div class="text">
+      <h2>Try it</h2>
+      <ul>
+        <li><strong>Scroll</strong> The line stays at your position and the number beside it counts up.</li>
+        <li><strong>Hover over the ruler</strong> The whole page shrinks to fit the ruler. The shaded part is what you see now.</li>
+        <li><strong>Click a spot</strong> The page goes there.</li>
+        <li><strong>Drag</strong> The page follows the pointer.</li>
+        <li><strong>Change the theme</strong> The ruler takes its new colours from the page.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="part" id="add">
+    <div class="text">
+      <h2>Add it to a page</h2>
+      <p>Put <code>ruler.js</code> next to your page and add this line just before <code>&lt;/body&gt;</code>:</p>
+      <pre><code>&lt;script src="ruler.js" defer&gt;&lt;/script&gt;</code></pre>
+      <p>The section names come from the links in your menu. A link such as <code>&lt;a href="#about"&gt;About&lt;/a&gt;</code> inside <code>&lt;nav&gt;</code> or <code>&lt;header&gt;</code> puts "About" on the ruler, at the place of the element with <code>id="about"</code>.</p>
+      <p>If your menu or sections change later, call <code>pageRuler.refresh()</code>.</p>
+    </div>
+  </section>
+
+  <section class="part" id="settings">
+    <div class="text">
+      <h2>Settings</h2>
+      <p>Every setting is optional. Write it as an attribute on the script tag:</p>
+      <pre><code>&lt;script src="ruler.js" data-top="80" defer&gt;&lt;/script&gt;</code></pre>
+      <table>
+        <thead><tr><th scope="col">Attribute</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>data-top</code></th><td>60</td><td>Free space above the scale, in pixels. Use the height of a fixed header.</td></tr>
+          <tr><th scope="row"><code>data-bottom</code></th><td>12</td><td>Free space below the scale, in pixels.</td></tr>
+          <tr><th scope="row"><code>data-min-width</code></th><td>900</td><td>The narrowest window that gets the ruler, in pixels.</td></tr>
+          <tr><th scope="row"><code>data-labels</code></th><td>on</td><td>"off" hides the section names.</td></tr>
+          <tr><th scope="row"><code>data-pad</code></th><td>on</td><td>"off" stops the page from making room for the ruler.</td></tr>
+          <tr><th scope="row"><code>data-accent</code></th><td>from the page</td><td>The colour of the position line.</td></tr>
+          <tr><th scope="row"><code>data-always</code></th><td>off</td><td>"on" shows the ruler on every screen, phones too.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="part" id="keyboard">
+    <div class="text">
+      <h2>Keyboard</h2>
+      <p>Press <kbd>Tab</kbd> until the ruler has a ring around it. It is the last stop on this page. The whole page then shows on the ruler, as it does when you hover.</p>
+      <p>The arrow keys, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> scroll the page as usual.</p>
+      <p>For screen readers, the ruler is marked as the scrollbar of the main part of the page, with its position in percent.</p>
+      <p>If the visitor's system asks for less motion, the ruler changes at once instead of moving.</p>
+    </div>
+  </section>
+
+  <section class="part" id="limits">
+    <div class="text">
+      <h2>Limits</h2>
+      <p>The ruler measures the whole page. It does not work for a box that scrolls inside the page.</p>
+      <p>On phones, tablets and narrow windows the browser keeps its own scrollbar, unless you set <code>data-always="on"</code>.</p>
+      <p>It needs a browser from 2023 or later: Chrome or Edge 111, Firefox 113, Safari 16.2.</p>
+      <p>The idea comes from the ruler on <a href="https://getartcraft.com">getartcraft.com</a>. You can see this one in use on <a href="https://laspidis.com">laspidis.com</a>.</p>
+    </div>
+  </section>
+</main>
+
+<script src="ruler.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var root = document.documentElement;
+
+  /* theme button */
+  var theme = document.getElementById('theme');
+  theme.addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') !== 'dark';
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    theme.textContent = dark ? 'Light theme' : 'Dark theme';
+  });
+
+  /* on a phone or in a narrow window: say why the ruler is missing, and offer to show it */
+  var withRuler = document.getElementById('with-ruler'), withoutRuler = document.getElementById('without-ruler');
+  var show = document.getElementById('show'), forced = false;
+  function hint() {
+    var on = forced || pageRuler.isOn();
+    withRuler.hidden = !on || forced;
+    withoutRuler.hidden = on && !forced;
+    show.textContent = forced ? 'Hide the ruler' : 'Show the ruler here';
+  }
+  show.addEventListener('click', function () {
+    forced = !forced;
+    pageRuler.always(forced);
+    hint();
+  });
+  addEventListener('resize', hint);
+  hint();
+
+  /* the height of each section, written on its measuring line */
+  var parts = [].slice.call(document.querySelectorAll('.part'));
+  parts.forEach(function (part) {
+    var size = document.createElement('div');
+    size.className = 'size';
+    size.setAttribute('aria-hidden', 'true');
+    size.appendChild(document.createElement('span'));
+    part.insertBefore(size, part.firstChild);
+  });
+  function measure() {
+    parts.forEach(function (part) {
+      part.querySelector('.size span').textContent = Math.round(part.getBoundingClientRect().height) + ' px';
+    });
+  }
+  measure();
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+});
+</script>
+</body>
+</html>

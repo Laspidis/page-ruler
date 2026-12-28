@@ -2,6 +2,8 @@
 
 A scrollbar shaped like a ruler. It is one JavaScript file and needs no libraries. I use the same idea on my portfolio, [laspidis.com](https://laspidis.com).
 
+[![The demo page in its light theme, with the ruler and the section names on the right edge](screenshots/start.jpg)](https://laspidis.github.io/page-ruler/)
+
 ## What it does
 
 - Shows a scale from 0 to 100% on the right edge of the page, with a line and a number for your position.
@@ -12,6 +14,8 @@ A scrollbar shaped like a ruler. It is one JavaScript file and needs no librarie
 - Can be reached with the Tab key, and turns its animations off for visitors who ask for less motion.
 
 To see it, open the [live demo](https://laspidis.github.io/page-ruler/) on a computer.
+
+![The pointer is on the ruler: the scale shows the whole page from 0 to 100% with every section name at its place](screenshots/whole-page.jpg)
 
 ## How to use it
 
@@ -42,6 +46,9 @@ All settings are optional. Write them as attributes on the script tag.
 There are two styles, and you can try both in the [demo](https://laspidis.github.io/page-ruler/#try).
 
 - **Moving** (`move`) is the default. The names fly from the bottom to the top as you scroll.
+
+![The demo page in its dark theme: the letters of the next section name fly up beside the ruler](screenshots/moving-names.jpg)
+
 - **Still** (`still`) keeps the names small and half transparent beside the ruler:
 
 ```html
@@ -73,4 +80,4 @@ The idea comes from the ruler on [getartcraft.com](https://getartcraft.com).
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The demo page uses the fonts Outfit and IBM Plex Mono, which have their own licence, the [SIL Open Font License](fonts/OFL.txt). `ruler.js` does not need them.

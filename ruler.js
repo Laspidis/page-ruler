@@ -222,9 +222,16 @@
       c[key] = to + d; c[key + 'v'] = sp;
       return true;
     }
-    // how far to the right the page's text and pictures go. Pictures that fill the whole width don't count
+    // how far to the right the page's text, pictures and cards go. Pictures and boxes that fill the whole width don't count
     function contentEdge(limit) {
-      var edge = 0, range = document.createRange();
+      var edge = 0, range = document.createRange(), seen = new Set();
+      function card(e) {   // a box around the text that can be seen: it has a side border, a background or a shadow
+        for (; e && e !== content && e !== body && !seen.has(e); e = e.parentElement) {
+          seen.add(e);
+          var cs = getComputedStyle(e), right = e.getBoundingClientRect().right;
+          if (right < limit - 1 && right > edge && (parseFloat(cs.borderRightWidth) || solid(cs.backgroundColor) || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none')) edge = right;
+        }
+      }
       [].forEach.call(content.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,dt,dd,pre,table,input,textarea,select,img,video,iframe,canvas'), function (e) {
         if (e.closest('nav,[role="navigation"]')) return;
         var r;
@@ -233,6 +240,7 @@
         if (!r.width || r.left >= limit) return;
         if (r.right >= limit - 1 && /^(IMG|VIDEO|IFRAME|CANVAS)$/.test(e.tagName)) return;
         edge = Math.max(edge, r.right);
+        card(e);
       });
       return edge;
     }

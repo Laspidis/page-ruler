@@ -77,6 +77,8 @@ p + p, ul + p, pre + p, table + p { margin-top: 1rem; }
 .lead { max-width: 34ch; margin-top: 1.75rem; font-size: clamp(1.125rem, 1.8vw, 1.375rem); line-height: 1.5; }
 .hint { margin-top: 2.25rem; padding-top: 1.25rem; border-top: 2px solid var(--accent); }
 .hint button { margin-top: 1rem; }
+.pick { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.pick button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 [hidden] { display: none !important; }
 
 ul { padding: 0; list-style: none; }
@@ -142,6 +144,12 @@ tr > :last-child { padding-right: 0; }
         <li><strong>Hover over the ruler</strong> The whole page shrinks to fit the ruler. The shaded part is what you see now.</li>
         <li><strong>Click a spot</strong> The page goes there.</li>
         <li><strong>Drag</strong> The page follows the pointer.</li>
+        <li><strong>Choose how the section names look</strong> In a window from 1400 px wide, they move from the bottom to the top as you scroll, or stay small beside the ruler. In a narrower window, hover over the ruler to see them.
+          <div class="pick" role="group" aria-label="Section names">
+            <button type="button" data-names="move" aria-pressed="true">Moving</button>
+            <button type="button" data-names="still" aria-pressed="false">Still</button>
+          </div>
+        </li>
         <li><strong>Change the theme</strong> The ruler takes its new colours from the page.</li>
       </ul>
     </div>
@@ -168,7 +176,7 @@ tr > :last-child { padding-right: 0; }
           <tr><th scope="row"><code>data-top</code></th><td>60</td><td>Free space above the scale, in pixels. Use the height of a fixed header.</td></tr>
           <tr><th scope="row"><code>data-bottom</code></th><td>12</td><td>Free space below the scale, in pixels.</td></tr>
           <tr><th scope="row"><code>data-min-width</code></th><td>900</td><td>The narrowest window that gets the ruler, in pixels.</td></tr>
-          <tr><th scope="row"><code>data-labels</code></th><td>on</td><td>"off" hides the section names.</td></tr>
+          <tr><th scope="row"><code>data-labels</code></th><td>move</td><td>"move" lets the section names fly up letter by letter, "still" keeps them small beside the ruler, and "off" hides them.</td></tr>
           <tr><th scope="row"><code>data-pad</code></th><td>on</td><td>"off" stops the page from making room for the ruler.</td></tr>
           <tr><th scope="row"><code>data-accent</code></th><td>from the page</td><td>The colour of the position line.</td></tr>
           <tr><th scope="row"><code>data-always</code></th><td>off</td><td>"on" shows the ruler on every screen, phones too.</td></tr>
@@ -209,6 +217,15 @@ document.addEventListener('DOMContentLoaded', function () {
     var dark = root.getAttribute('data-theme') !== 'dark';
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     theme.textContent = dark ? 'Light theme' : 'Dark theme';
+  });
+
+  /* moving or still section names */
+  var picks = [].slice.call(document.querySelectorAll('[data-names]'));
+  picks.forEach(function (b) {
+    b.addEventListener('click', function () {
+      pageRuler.labels(b.getAttribute('data-names'));
+      picks.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    });
   });
 
   /* on a phone or in a narrow window: say why the ruler is missing, and offer to show it */

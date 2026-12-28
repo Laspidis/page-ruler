@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>.marks{fill:#0e1726}.line{fill:#1a2fb8}@media (prefers-color-scheme:dark){.marks{fill:#f0f6fc}.line{fill:#74aaff}}</style>
-  <path class="marks" d="M16 2h14v2H16zM22 8h8v2h-8zM22 22h8v2h-8zM16 28h14v2H16z"/>
-  <path class="line" d="M2 14h28v4H2z"/>
-</svg>
